@@ -12,10 +12,6 @@
 
 enum Data_type {NORMAL, STRING};
 
-/* TODO: Make the command parsed on the basis of the spaces and add them to a list.
- *       See test_py/parser.py for further knowledge
-*/
-
 int command_parser(char* command, char** argv){
     int argc = 0;
     char* temp = malloc(strlen(command) + 1);

@@ -8,6 +8,11 @@
 
 char current_directory[MAX_PATH_LENGHT];
 
+/*
+ * This part of the code runs when the user wants to change the working directory using 'cd' command.
+ * This might have some issues but it is the simplest way to change directory.
+ */
+
 void change_directory(char** argv, int argc){
     if(argc > 2) {
         perror("Too Many Arguments, cd failure");
@@ -52,7 +57,8 @@ int command_runner(char** argv){
     }
 
     if(WIFEXITED(status)) return WEXITSTATUS(status);
-    if(WIFSIGNALED(status)) return 128 + WTERMSIG(status); /* Why the fuck have we added 128, and what is WTERMSIG */
+    if(WIFSIGNALED(status)) return 128 + WTERMSIG(status);
+    /* 128 is added to seperate SIGNAL termination of programs with normal termination (like error code -1 and all) */
 
     return -1;
 }
