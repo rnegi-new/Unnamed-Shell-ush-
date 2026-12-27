@@ -11,28 +11,21 @@
 #define COMMAND_SIZE 32
 #define ARGV_SIZE 128
 
-void command_remove_culprit(char* get_command, char* culprit_part){
-  //Bug so insane that I had to make a new function just to handle it.
+void command_remove_culprit(char* get_command, char* remove_part){
   //Probably a bad choice but gotta do it.
   //Warning: This removes a whole segment than just a single character.
 
-  int culprit_position = strcspn(get_command, culprit_part);
-  get_command[culprit_position] = '\0';
-  //Direct termination
+  int part_position = strcspn(get_command, remove_part);
+  get_command[part_position] = '\0';
+  //Direct removal of anything after and including the part needed to be removed.
 }
 
 int command_get(char* get_command){
   printf("%s >", current_directory);
 
-  //Mr. Indie from future, if you are seeing please know that fgets() size was the problem
-  //S, rather than getting creative and funky with fgets, I used getline.
-  //Please fuck the idea than I can rebuilt it with fgets because it is too fucking hard than I thought.
-
-  //Fuck, getline didn't work. I thought I was right but I guess I have to scanf this shit.
-
-  //Fuck, even the scanf doesn't work.
-  //Let's try the good ol' fgets.
-  //Also, fgets in an if condition is for the tackling of Ctrl+D crime.
+  // fgets in an if condition is for the tackling of Ctrl+D crime .
+  // Ctrl+D shuts down any input given to the terminal and returns the older text till pressed again.
+  // It is kinda hard to notice but it has just a simple fix.
 
   if(!fgets(get_command, (COMMAND_SIZE * sizeof(char*)), stdin)) return 0;
 
@@ -56,8 +49,6 @@ int main(void){
     if (strcmp(command, "exit") == 0) break;
     argc = command_parser(command, argv);
 
-    /* TIME TO RUN THE COMMAND AND WISH BAD DOESN'T HAPPEN */
-
     if(argc >= 0){
       if(strcmp(argv[0], "cd") == 0) change_directory(argv, argc);
       else command_runner(argv);
@@ -69,6 +60,7 @@ int main(void){
      *
      * Good news: It worked somehow, I have no idea how.
      */
+
     argc = 0;
   }while(TRUE);
 
