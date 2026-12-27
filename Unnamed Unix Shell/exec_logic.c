@@ -4,6 +4,23 @@
 #include <stdio.h>
 #include <errno.h>
 
+#define MAX_PATH_LENGHT 500
+
+char current_directory[MAX_PATH_LENGHT];
+
+void change_directory(char** argv, int argc){
+    if(argc > 2) {
+        perror("Too Many Arguments, cd failure");
+        return;
+    }
+    if(chdir(argv[1]) != 0){
+        perror("Directory not found");
+        return;
+    }
+
+    getcwd(current_directory, MAX_PATH_LENGHT);
+}
+
 int command_runner(char** argv){
     /* fork() give us the child process ID */
     pid_t process_id = fork();

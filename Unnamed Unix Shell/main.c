@@ -22,7 +22,7 @@ void command_remove_culprit(char* get_command, char* culprit_part){
 }
 
 int command_get(char* get_command){
-  putchar('>');
+  printf("%s >", current_directory);
 
   //Mr. Indie from future, if you are seeing please know that fgets() size was the problem
   //S, rather than getting creative and funky with fgets, I used getline.
@@ -46,9 +46,10 @@ int command_get(char* get_command){
 
 int main(void){
   char* command = malloc(COMMAND_SIZE * sizeof(char*));
-
   char** argv = malloc(ARGV_SIZE * sizeof(char*) * COMMAND_SIZE);
   int argc = 0;
+
+  getcwd(current_directory, MAX_PATH_LENGHT);
 
   do{
     if(!command_get(command)) break;
@@ -57,7 +58,10 @@ int main(void){
 
     /* TIME TO RUN THE COMMAND AND WISH BAD DOESN'T HAPPEN */
 
-    if(argc >= 0) command_runner(argv);
+    if(argc >= 0){
+      if(strcmp(argv[0], "cd") == 0) change_directory(argv, argc);
+      else command_runner(argv);
+    }
 
     /* This way the argv is resetted to 0 without doing anything insane.
      * This is not a great way, and I know that I will be roasted for this.
