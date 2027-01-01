@@ -1,3 +1,0 @@
-What I have to do is that I am going to make a minimal Unix Shell or something like that.
-That way I have a portfolio that I am a system programmer and not a random nobody.
-Let's go.
