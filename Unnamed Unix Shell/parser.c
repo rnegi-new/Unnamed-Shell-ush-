@@ -1,65 +1,96 @@
+#include <stdio.h>
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
 
-/*
- * NORMAL : it defines the text that are outside double or single quotes
- *          This way we can ensure the string are provided without breaking them into multiple arguments.
- *
- * STRINGS : Strings are values that are inside single or double quotes.
- *           The value is not seperated and must go at once as intended.
- */
+#define TRUE 1
+#define FALSE 0
 
-enum Data_type {NORMAL, STRING};
+#define SINGLE_QUOTES '\''
+#define DOUBLE_QOUTES '\"'
 
-int command_parser(char* command, char** argv){
-    int argc = 0;
-    char* temp = malloc(strlen(command) + 1);
-    int temp_index = 0;
 
-    enum Data_type type = NORMAL;
+//TODO: when I entered : git commit -a -m "Message"
+// Parser removed the last letter for no reason
+// It make the last letter a Null terminator for no reason.
+// Find thereason and fix it
+// Fix it
 
-    if(!temp){
-        free(temp);
-        temp = NULL;
-        return argc;
-    }
+inline int isspace(unsigned char character){
+    return (character == ' ');
+}
 
-    for(uint16_t i = 0; i < strlen(command) + 1; i++){
-        if(command [i] == '\'' || command[i] == '\"') {
-            /*
-             * Note:
-             * Please do not try this as it is not gurantee if it will work and it will break as soon as another data type is introduced.
-             * I am trying to find a better soultion to this and will be available in near future.
-             */
+inline void command_remove_culprit(char* get_command, char* remove_part){
+  //Probably a bad choice but gotta do it.
+  //Warning: This removes a whole segment than just a single character.
 
-            type = (!type);
+  int part_position = strcspn(get_command, remove_part);
+  get_command[part_position] = '\0';
+  //Direct removal of anything after and including the part needed to be removed.
+}
+
+size_t command_parser(char command[], char* argv[]){
+    //Gotta put const to make the pointer constant to change the command buffer with read.
+
+    const char* read_from = command;
+    char* write_from = command;
+    size_t arg_index = 0;
+    char quote_encountered = '\0';
+    char last_element = '\0';
+    int is_string = FALSE;
+
+    for(; *read_from != '\0'; ){
+        arg_index++;
+
+        if( (*read_from == SINGLE_QUOTES || *read_from == DOUBLE_QOUTES) && last_element != *read_from){
+
+            if(is_string && quote_encountered == *read_from){
+                last_element = *read_from;
+                write_from++;
+                read_from++;
+
+                continue;
+            }
+
+            is_string = !is_string; //Cheap loop between true and false
+
+            if(quote_encountered != '\0') quote_encountered = *read_from;
+            else quote_encountered = '\0';
+
+            *write_from = '\0';
+            write_from++;
+            read_from++;
+            continue;
+
+        }
+
+        if(isspace((unsigned char) *read_from) && !is_string){
+            if(last_element != *read_from) *write_from = '\0';
+
+            last_element = *read_from;
+            write_from++;
+            read_from++;
+
             continue;
         }
 
-        if(command[i] == ' ' && type != STRING){
-            temp[temp_index] = '\0';
-            argv[argc] = malloc(strlen(temp) * sizeof(char *));
-            strcpy(argv[argc++], temp);
+        last_element = *read_from;
+        *write_from++ = *read_from++;
+    }
+    *write_from = '\0';
 
-            temp[0] = '\0';
-            temp_index = 0;
+    size_t argc = 0;
+
+    argv[argc] = &command[argc];
+
+    //This part is done
+    //This loop assigns the memory address of each element to argv element
+    for(size_t i = 0; i < arg_index; i++){
+        if( command[i] == '\0' && command[(i + 1)] != '\0'){
+            argv[++argc] = &(command[ (i + 1) ]);
             continue;
         }
-
-        temp[temp_index++] = command[i];
     }
-
-    if(command [-1] != '\'' || command[-1] != '\'') {
-        temp[temp_index] = '\0';
-        argv[argc] = malloc(strlen(temp) * sizeof(char *));
-        strcpy(argv[argc++], temp);
-
-        temp[0] = '\0';
-        temp_index = 0;
-    }
-
-    free(temp);
 
     return argc;
 }

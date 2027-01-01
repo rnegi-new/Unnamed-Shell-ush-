@@ -2,26 +2,17 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "parser.h"
-#include "exec_logic.h"
-
 #define TRUE 1
 #define FALSE 0
 
-#define COMMAND_SIZE 32
-#define ARGV_SIZE 128
+#include "parser.h"
+#include "exec_logic.h"
 
-void command_remove_culprit(char* get_command, char* remove_part){
-  //Probably a bad choice but gotta do it.
-  //Warning: This removes a whole segment than just a single character.
-
-  int part_position = strcspn(get_command, remove_part);
-  get_command[part_position] = '\0';
-  //Direct removal of anything after and including the part needed to be removed.
-}
+#define COMMAND_SIZE 1024
+#define ARGV_SIZE 4096
 
 int command_get(char* get_command){
-  printf("%s >", current_directory);
+  printf("%s> ", current_directory);
 
   // fgets in an if condition is for the tackling of Ctrl+D crime .
   // Ctrl+D shuts down any input given to the terminal and returns the older text till pressed again.
@@ -38,21 +29,29 @@ int command_get(char* get_command){
 }
 
 int main(void){
-  char* command = malloc(COMMAND_SIZE * sizeof(char*));
-  char** argv = malloc(ARGV_SIZE * sizeof(char*) * COMMAND_SIZE);
-  int argc = 0;
 
   getcwd(current_directory, MAX_PATH_LENGHT);
 
   do{
+    char command[COMMAND_SIZE];
+    char* argv[ARGV_SIZE] = {NULL};
+    size_t argc = 0;
+
     if(!command_get(command)) break;
+
+    if(isspace((unsigned char)command[0])) break;
+
     if (strcmp(command, "exit") == 0) break;
     argc = command_parser(command, argv);
 
-    if(argc >= 0){
+
+
+    if(argv[argc] != NULL){
       if(strcmp(argv[0], "cd") == 0) change_directory(argv, argc);
+      else if(strcmp(argv[0], "pwd") == 0) fprintf(stdout, "\nCurrent working directory: %s\n\n", current_directory);
       else command_runner(argv);
     }
+
 
     /* This way the argv is resetted to 0 without doing anything insane.
      * This is not a great way, and I know that I will be roasted for this.
@@ -64,7 +63,5 @@ int main(void){
     argc = 0;
   }while(TRUE);
 
-  free(command);
-  free(argv);
   return 0;
 }
