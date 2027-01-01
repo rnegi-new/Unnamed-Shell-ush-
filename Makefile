@@ -5,7 +5,7 @@ CFLAGS ?= -std=c11 -Wall -Wextra
 
 all: ush_compile
 
-ush_compile: main.c
+ush_compile: Unnamed\ Unix\ Shell/main.c
 	$(CC) $(CFLAGS) 'Unnamed Unix Shell/main.c' -o ush
 	./ush
 
