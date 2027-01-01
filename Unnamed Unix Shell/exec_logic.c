@@ -3,21 +3,32 @@
 #include <unistd.h>
 #include <stdio.h>
 #include <errno.h>
+#include <string.h>
+
+#include "parser.h"
 
 #define MAX_PATH_LENGHT 500
 
-char current_directory[MAX_PATH_LENGHT];
+enum Command_type {
+NOT_DECIDED,                /* Command's type is not yet been identified */
+NORMAL_COMMAND,             /* Command that are just straight forward, like : echo "Hello World" and "Hello" */
+PIPED_COMMAND,              /* Commands that have pipes, like : echo "Hello World" | grep "Hello" */
+REDIRECTED_COMMAND,         /* Commands that have redirection of output to a file, like : echo "Hello" >> abc.txt */
+CHAINED_COMMAND             /* Commands that do chaining of multiple command, like : echo "Hello" && echo "Hi" */
+};
 
-/*
- * This part of the code runs when the user wants to change the working directory using 'cd' command.
- * This might have some issues but it is the simplest way to change directory.
- */
+char current_directory[MAX_PATH_LENGHT];
 
 void change_directory(char** argv, int argc){
     if(argc > 2) {
         perror("Too Many Arguments, cd failure");
         return;
     }
+
+    if(strcmp(argv[1], "..") == 0){
+        command_remove_culprit(argv[1], "/");
+    }
+
     if(chdir(argv[1]) != 0){
         perror("Directory not found");
         return;
